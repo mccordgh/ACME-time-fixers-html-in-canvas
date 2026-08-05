@@ -1,0 +1,512 @@
+/*
+ * ACME Time Fixers — HTML-in-Canvas port
+ * Palette ported from the original GameConstants.COLORS.
+ */
+
+:root {
+    --purple: #7B538F;
+    --light-purple: #BD7FDB;
+    --dark-purple: #4F355C;
+    --cream: #FCEDC3;
+    --red: #FF2F4C;
+    --light-red: #FF7A8C;
+    --dark-red: #803D46;
+
+    --game-w: 1024px;
+    --game-h: 768px;
+
+    --scale: 1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    background: #000;
+    font-family: "Roboto Slab", Georgia, serif;
+    color: var(--cream);
+    overflow: hidden;
+}
+
+.main-view {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* The 1024x768 game surface, scaled to fit the viewport (origin top-left). */
+.stage {
+    position: relative;
+    width: var(--game-w);
+    height: var(--game-h);
+    transform: scale(var(--scale));
+    transform-origin: top left;
+    /* stage is centered by offsetting via JS-set margins */
+}
+
+#game,
+.dom-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--game-w);
+    height: var(--game-h);
+}
+
+#game {
+    image-rendering: pixelated;
+    background: #000;
+}
+
+/* Overlay only receives events when the DOM-fallback renderer is active. */
+.dom-overlay {
+    pointer-events: none;
+}
+
+.dom-overlay.active {
+    pointer-events: auto;
+}
+
+/* ---- Base view ---------------------------------------------------------- */
+/*
+ * Every game "view" is one of these. It is absolutely positioned at (0,0) and
+ * moved with transform:translate() — the drawElement renderer overwrites that
+ * transform each frame with the DOMMatrix returned by drawElementImage() so
+ * hit-testing lines up with the composited pixels.
+ */
+.view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top left;
+    will-change: transform;
+    user-select: none;
+}
+
+.view--sprite {
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+.view--hidden {
+    display: none;
+}
+
+.clickable {
+    cursor: pointer;
+}
+
+/* ---- Start menu --------------------------------------------------------- */
+.start-menu {
+    width: var(--game-w);
+    height: var(--game-h);
+    background: #241a2b url("../public/resources/gameJamBg.png") center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.start-menu__panel {
+    text-align: center;
+    padding: 40px 64px;
+    background: rgba(20, 12, 26, 0.72);
+    border: 3px solid var(--light-purple);
+    border-radius: 8px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.start-menu__title {
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--cream);
+    margin: 0 0 24px;
+    letter-spacing: 1px;
+}
+
+.start-menu__credits {
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--light-purple);
+    margin: 0 0 28px;
+}
+
+.start-menu__begin {
+    font-size: 28px;
+    color: var(--light-red);
+    animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+/* ---- Desktop background ------------------------------------------------- */
+.desktop-bg {
+    width: var(--game-w);
+    height: var(--game-h);
+    background: url("../public/resources/gameJamBg.png") center/cover no-repeat;
+    image-rendering: pixelated;
+}
+
+/* ---- Computer screen ---------------------------------------------------- */
+.screen {
+    background: var(--purple);
+    overflow: hidden;
+    box-shadow: inset 0 0 0 4px #17101d;
+}
+
+.screen--off {
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--cream);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.screen__boot {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+}
+
+/* ---- App icons ---------------------------------------------------------- */
+.app-icon {
+    width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--cream);
+    text-shadow: 1px 1px 0 #000;
+}
+
+.app-icon__img {
+    width: 64px;
+    height: 64px;
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-size: 64px 64px;
+    background-position: 0 0;
+}
+
+.app-icon__label {
+    font-size: 15px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.app-icon:hover .app-icon__label,
+.app-icon.hovered .app-icon__label {
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 3px;
+    padding: 0 3px;
+}
+
+.app-icon__badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: var(--red);
+    color: var(--cream);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    animation: blink 1s steps(1) infinite;
+}
+
+/* ---- Windows (apps) ----------------------------------------------------- */
+.window {
+    background: var(--dark-purple);
+    border: 4px solid var(--light-purple);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    color: var(--cream);
+    overflow: hidden;
+}
+
+.window__titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--purple);
+    padding: 6px 10px;
+    font-weight: 700;
+    font-size: 18px;
+    border-bottom: 3px solid var(--light-purple);
+}
+
+.window__close {
+    cursor: pointer;
+    background: var(--red);
+    color: var(--cream);
+    border: 2px solid #000;
+    border-radius: 4px;
+    width: 26px;
+    height: 26px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.window__close:hover {
+    background: var(--light-red);
+}
+
+.window__body {
+    flex: 1;
+    overflow: auto;
+    padding: 12px;
+}
+
+/* Inbox */
+.inbox__row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 18px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.25);
+}
+
+.inbox__row:nth-child(odd) {
+    background: var(--purple);
+}
+
+.inbox__row:nth-child(even) {
+    background: var(--red);
+}
+
+.inbox__row:hover {
+    filter: brightness(1.18);
+}
+
+.inbox__sender {
+    font-weight: 700;
+}
+
+/* Email reader */
+.email__meta {
+    border-bottom: 2px solid var(--light-purple);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+}
+
+.email__meta div {
+    font-size: 18px;
+}
+
+.email__meta .label {
+    color: var(--light-purple);
+}
+
+.email__body {
+    font-size: 19px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.email__back {
+    margin-top: 12px;
+    cursor: pointer;
+    background: var(--purple);
+    border: 2px solid var(--light-purple);
+    color: var(--cream);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 16px;
+}
+
+/* ---- Dialogue box ------------------------------------------------------- */
+.dialogue-scrim {
+    width: var(--game-w);
+    height: var(--game-h);
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.dialogue-box {
+    position: absolute;
+    left: 64px;
+    top: 448px;
+    width: 896px;
+    min-height: 170px;
+    background: #fff;
+    color: #000;
+    border: 4px solid #000;
+    padding: 24px 28px;
+    font-size: 30px;
+    line-height: 1.35;
+    cursor: pointer;
+}
+
+.dialogue-box__next {
+    position: absolute;
+    right: 24px;
+    bottom: 8px;
+    font-size: 44px;
+    animation: blink 0.9s steps(1) infinite;
+}
+
+/* ---- Radio -------------------------------------------------------------- */
+.radio {
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    cursor: pointer;
+}
+
+.radio__banner {
+    position: absolute;
+    left: -36px;
+    top: 46px;
+    width: 225px;
+    height: 225px;
+    background: url("../public/resources/radio-banner.png") center/contain no-repeat;
+    image-rendering: pixelated;
+    color: #000;
+    padding: 106px 0 0 40px;
+    font-size: 18px;
+    line-height: 1.25;
+    pointer-events: none;
+}
+
+/* ---- Telephone ---------------------------------------------------------- */
+.phone {
+    image-rendering: pixelated;
+    background: url("../public/resources/telephone.png") center/100% 100% no-repeat;
+}
+
+.phone__series {
+    position: absolute;
+    left: 135px;
+    top: 30px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #000;
+    letter-spacing: 1px;
+}
+
+.phone__series--hidden {
+    visibility: hidden;
+}
+
+.tele-button {
+    position: absolute;
+    width: 35px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #000;
+    cursor: pointer;
+}
+
+.tele-button:hover {
+    color: var(--dark-red);
+}
+
+/* ---- Wallpaper tear ----------------------------------------------------- */
+.wallpaper-tear {
+    width: 192px;
+    height: 192px;
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    cursor: pointer;
+}
+
+/* ---- Generic app placeholder window ------------------------------------ */
+.app-basic__content {
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+.footage__row,
+.settings__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.footage__row:hover {
+    background: var(--purple);
+}
+
+.settings__checkbox {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--light-purple);
+    background: var(--dark-purple);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--cream);
+}
+
+/* ---- API banner --------------------------------------------------------- */
+.api-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    max-width: 720px;
+    background: var(--dark-purple);
+    border: 2px solid var(--light-purple);
+    color: var(--cream);
+    padding: 12px 16px;
+    border-radius: 8px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    z-index: 50;
+}
+
+.api-banner code {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+.api-banner__close {
+    background: transparent;
+    border: none;
+    color: var(--light-red);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+}

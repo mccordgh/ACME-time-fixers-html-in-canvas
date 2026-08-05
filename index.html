@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ACME Time Fixers — HTML-in-Canvas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles/game.css" />
+</head>
+
+<body>
+    <div id="main" class="main-view">
+        <!--
+            The game renders into #game. When Chrome's experimental HTML-in-Canvas
+            API is available, the view elements are appended as DIRECT CHILDREN of the
+            <canvas> and composited via ctx.drawElementImage(). The `layoutsubtree`
+            attribute opts those children into layout + hit-testing.
+
+            When the API is NOT available, the exact same view elements are re-parented
+            into #dom-overlay (a sibling layered over the canvas) so the game stays fully
+            playable as ordinary positioned DOM.
+        -->
+        <div id="stage" class="stage">
+            <canvas id="game" width="1024" height="768" layoutsubtree></canvas>
+            <div id="dom-overlay" class="dom-overlay"></div>
+        </div>
+
+        <div id="api-banner" class="api-banner" hidden>
+            <span class="api-banner__text"></span>
+            <button type="button" class="api-banner__close" aria-label="Dismiss">✕</button>
+        </div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+
+</html>
