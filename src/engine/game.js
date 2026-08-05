@@ -44,8 +44,13 @@ export class Game {
 
             if (timer >= timePerTick) {
                 const deltaTime = timer / 1000;
-                this.tick(deltaTime);
-                this.render();
+                try {
+                    this.tick(deltaTime);
+                    this.render();
+                } catch (err) {
+                    // Never let a single frame's error stop the loop.
+                    console.error('[ACME] frame error:', err);
+                }
                 timer = 0;
             }
 

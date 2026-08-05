@@ -6,7 +6,6 @@ import { GameConstants } from '../constants/game-constants.js';
  *   - <canvas layoutsubtree>
  *   - ctx.drawElementImage(el, dx, dy) -> DOMMatrix
  *   - canvas.onpaint
- * We probe the method on the 2D prototype.
  */
 export function drawElementSupported() {
     return typeof CanvasRenderingContext2D !== 'undefined'
@@ -14,9 +13,10 @@ export function drawElementSupported() {
 }
 
 /*
- * Shared behaviour: owns the stage scaling, the canvas + overlay, and the
- * common per-view positioning. Subclasses differ only in WHERE view elements
- * live (canvas children vs overlay) and HOW a frame is composited.
+ * Shared behaviour: stage scaling, DOM mounting, and per-frame POSITIONING of
+ * view elements. Each visible entity's element is translated to (x,y) and given
+ * a z-index reflecting draw order. Positioning happens during the game's rAF
+ * tick; subclasses decide how (or whether) to composite the positioned DOM.
  */
 class BaseRenderer {
     constructor({ stage, canvas, overlay }) {
@@ -38,83 +38,90 @@ class BaseRenderer {
         );
 
         document.documentElement.style.setProperty('--scale', String(scale));
-
         this.stage.style.position = 'absolute';
         this.stage.style.left = `${(window.innerWidth - GameConstants.GAME_WIDTH * scale) / 2}px`;
         this.stage.style.top = `${(window.innerHeight - GameConstants.GAME_HEIGHT * scale) / 2}px`;
     }
 
-    // Attach a freshly created view element to the DOM.
     mount(el) {
         this._parent().appendChild(el);
     }
 
     unmount(el) {
-        if (el.parentNode) {
-            el.parentNode.removeChild(el);
-        }
+        if (el.parentNode) el.parentNode.removeChild(el);
     }
 
-    // Remove every mounted view element (used when swapping worlds so a
-    // previous world's DOM does not linger over the new one).
     clearViews() {
         this.canvas.replaceChildren();
         this.overlay.replaceChildren();
     }
 
-    // Composite all visible views (entities exposing `.el`) in array order,
-    // which is also z-order (later = on top), matching the original renderer.
+    // Position every visible view in draw order. Setting transform is a no-op
+    // when unchanged (so it only triggers a repaint when something moves), and
+    // aligns the element's hit-testing box with where it's drawn. Element CSS
+    // transforms are ignored by drawElementImage for *drawing* (dx,dy control
+    // that) but still drive hit-testing/accessibility.
     renderEntities(entities) {
-        this.beginFrame();
-
         let z = 0;
         for (let i = 0; i < entities.length; i += 1) {
-            const entity = entities[i];
-            if (entity.el && entity.visible !== false) {
-                entity.el.style.zIndex = String(z);
-                this.drawView(entity);
-                z += 1;
-            }
+            const e = entities[i];
+            if (!e.el || e.visible === false) continue;
+            e.el.style.transform = `translate(${e.x}px, ${e.y}px)`;
+            e.el.style.zIndex = String(z);
+            z += 1;
         }
-
-        this.endFrame();
+        this.composite(entities);
     }
+
+    composite(_entities) {}
 }
 
 /*
- * Real API path: view elements are DIRECT CHILDREN of the <canvas> and drawn
- * with drawElementImage(). The returned DOMMatrix is written back to the
- * element's transform so its live hit-testing/accessibility box lines up with
- * the composited pixels.
+ * Real API path: view elements are DIRECT CHILDREN of the <canvas>. Compositing
+ * happens in `onpaint` — which fires AFTER the browser has painted the
+ * layoutsubtree children, so their cached paint records exist. (Calling
+ * drawElementImage during rAF, before paint, throws "No cached paint record"
+ * for anything added/changed that frame — including elements whose background
+ * image only just finished loading.) onpaint also fires when an image loads or
+ * a sprite frame changes, so late assets and animations redraw automatically.
  */
 export class DrawElementRenderer extends BaseRenderer {
     constructor(opts) {
         super(opts);
         this.mode = 'draw-element';
+        this._entities = [];
+        this.canvas.onpaint = () => this._paint();
     }
 
     _parent() {
         return this.canvas;
     }
 
-    beginFrame() {
+    // rAF just records the current entity list + z-order; onpaint does the draw.
+    composite(entities) {
+        this._entities = entities;
+    }
+
+    _paint() {
         this.ctx.reset();
-    }
-
-    drawView(entity) {
-        const matrix = this.ctx.drawElementImage(entity.el, entity.x, entity.y);
-        entity.el.style.transform = matrix.toString();
-    }
-
-    endFrame() {
-        /* nothing extra */
+        for (let i = 0; i < this._entities.length; i += 1) {
+            const e = this._entities[i];
+            if (!e.el || e.visible === false) continue;
+            try {
+                this.ctx.drawElementImage(e.el, e.x, e.y);
+            } catch (err) {
+                // No cached paint record yet (just added / not painted). It will
+                // be drawable on a later paint; skip it this time.
+                if (!err || err.name !== 'InvalidStateError') throw err;
+            }
+        }
     }
 }
 
 /*
- * Fallback path (any Chromium): the identical view elements live in an overlay
- * layered over the (unused) canvas and are positioned with a plain translate.
- * Fully interactive as ordinary DOM.
+ * Fallback path (any Chromium): the identical, already-positioned view elements
+ * live in an overlay layered over the (unused) canvas and render as ordinary
+ * DOM — nothing to composite.
  */
 export class DomFallbackRenderer extends BaseRenderer {
     constructor(opts) {
@@ -125,18 +132,6 @@ export class DomFallbackRenderer extends BaseRenderer {
 
     _parent() {
         return this.overlay;
-    }
-
-    beginFrame() {
-        /* canvas stays black behind the overlay; nothing to clear */
-    }
-
-    drawView(entity) {
-        entity.el.style.transform = `translate(${entity.x}px, ${entity.y}px)`;
-    }
-
-    endFrame() {
-        /* nothing extra */
     }
 }
 
