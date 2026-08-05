@@ -501,6 +501,12 @@ body {
 }
 
 /* ---- API banner --------------------------------------------------------- */
+/* Author display:flex would otherwise override the [hidden] attribute's
+   display:none, so make hidden explicitly win. */
+.api-banner[hidden] {
+    display: none;
+}
+
 .api-banner {
     position: fixed;
     left: 50%;
