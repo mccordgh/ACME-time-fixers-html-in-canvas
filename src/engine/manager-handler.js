@@ -2,6 +2,8 @@ import { EntityManager } from './entity-manager.js';
 import { StateManager, GameState } from './state-manager.js';
 import { SoundManager } from '../sound/sound-manager.js';
 import { EmailManager } from '../entities/computer-screen/apps/email-manager.js';
+import { FootageManager } from '../entities/computer-screen/apps/footage-manager.js';
+import { SettingsManager } from '../entities/computer-screen/apps/settings-manager.js';
 
 /*
  * Dependency container, ported from helpers/manager-handler.js. The graphics /
@@ -17,6 +19,8 @@ export class ManagerHandler {
         this.stateManager = null;
         this.soundManager = null;
         this.emailManager = null;
+        this.footageManager = null;
+        this.settingsManager = null;
         this.world = null;
     }
 
@@ -44,6 +48,14 @@ export class ManagerHandler {
         return this.emailManager;
     }
 
+    getFootageManager() {
+        return this.footageManager;
+    }
+
+    getSettingsManager() {
+        return this.settingsManager;
+    }
+
     getWorld() {
         return this.world;
     }
@@ -66,6 +78,16 @@ export class ManagerHandler {
     createEmailManager() {
         this.emailManager = new EmailManager(this);
         return this.emailManager;
+    }
+
+    createFootageManager() {
+        this.footageManager = new FootageManager(this);
+        return this.footageManager;
+    }
+
+    createSettingsManager() {
+        this.settingsManager = new SettingsManager(this);
+        return this.settingsManager;
     }
 
     setWorld(world) {

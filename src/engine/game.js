@@ -18,6 +18,8 @@ export class Game {
         this.stateManager = this.managerHandler.createStateManager();
         this.managerHandler.createSoundManager();
         this.managerHandler.createEmailManager();
+        this.managerHandler.createFootageManager();
+        this.managerHandler.createSettingsManager();
 
         const world = new StartMenuWorld(this.managerHandler);
         this.managerHandler.setWorld(world);

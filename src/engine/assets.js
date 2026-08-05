@@ -119,6 +119,29 @@ export const Sheets = {
         frameH: 192,
         frameCount: 5,
     }),
+    bigFootagePlay: new SpriteSheet({
+        file: 'big-footage.png',
+        frameW: GameConstants.SCREEN_WIDTH,
+        frameH: GameConstants.SCREEN_HEIGHT,
+        frameCount: 1,
+    }),
+};
+
+// Footage incident clips (18 frames each, screen-sized), keyed by video id.
+const footageClip = (file) => new SpriteSheet({
+    file,
+    frameW: GameConstants.SCREEN_WIDTH,
+    frameH: GameConstants.SCREEN_HEIGHT,
+    frameCount: 18,
+});
+
+export const FootageClips = {
+    johnDies: footageClip('john-dies.png'),
+    johnLives: footageClip('john-lives.png'),
+    oliviaDies: footageClip('olivia-dies.png'),
+    oliviaLives: footageClip('olivia-lives.png'),
+    peterDies: footageClip('peter-dies.png'),
+    peterLives: footageClip('peter-lives.png'),
 };
 
 // Static single-frame icons (first frame of each sheet).
