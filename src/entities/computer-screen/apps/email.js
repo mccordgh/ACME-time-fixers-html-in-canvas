@@ -81,6 +81,7 @@ class EmailWindow extends Entity {
     constructor(handler, emails, onClose) {
         super(handler, 0, 0);
         this.type = GameConstants.TYPES.EMAIL_ITEMS;
+        this.zLayer = 3; // app windows sit above desktop icons
         this.emails = emails;
         this.onClose = onClose;
 

@@ -110,7 +110,8 @@ body {
 .start-menu {
     width: var(--game-w);
     height: var(--game-h);
-    background: #241a2b url("../public/resources/gameJamBg.png") center/cover no-repeat;
+    /* transparent: the office scene (background + radio + phone) renders behind */
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -189,7 +190,8 @@ body {
 
 /* ---- App icons ---------------------------------------------------------- */
 .app-icon {
-    width: 64px;
+    width: 128px;
+    padding-top: 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -221,10 +223,12 @@ body {
     padding: 0 3px;
 }
 
+/* Kept inside the 128px-wide icon box so drawElementImage's border-box clip
+   doesn't cut it off. */
 .app-icon__badge {
     position: absolute;
-    top: -6px;
-    right: -6px;
+    top: 0;
+    left: 74px;
     background: var(--red);
     color: var(--cream);
     font-size: 12px;
@@ -379,9 +383,6 @@ body {
 }
 
 .radio__banner {
-    position: absolute;
-    left: -36px;
-    top: 46px;
     width: 225px;
     height: 225px;
     background: url("../public/resources/radio-banner.png") center/contain no-repeat;

@@ -11,6 +11,7 @@ export class GiantInteractiveHack extends Entity {
     constructor(handler, x, y) {
         super(handler, x, y);
         this.type = GameConstants.TYPES.INTERACTIVE;
+        this.zLayer = 6; // title overlay above the office scene
 
         const el = this.createEl('div', 'view start-menu clickable');
         el.innerHTML = `

@@ -38,6 +38,7 @@ export class BasicWindow extends Entity {
     constructor(handler, title, bodyHtml, onClose, opts = {}) {
         super(handler, 0, 0);
         this.type = GameConstants.TYPES.INTERACTIVE;
+        this.zLayer = 3; // app windows sit above desktop icons
         this.onClose = onClose;
 
         const w = opts.width || 640;

@@ -62,18 +62,24 @@ class BaseRenderer {
     // transforms are ignored by drawElementImage for *drawing* (dx,dy control
     // that) but still drive hit-testing/accessibility.
     renderEntities(entities) {
-        let z = 0;
-        for (let i = 0; i < entities.length; i += 1) {
-            const e = entities[i];
-            if (!e.el || e.visible === false) continue;
+        // Stable sort by zLayer (then insertion order) so, e.g., an app icon
+        // unlocked while a window is open still composites behind that window.
+        const ordered = entities
+            .map((e, i) => ({ e, i }))
+            .filter(({ e }) => e.el && e.visible !== false)
+            .sort((a, b) => (a.e.zLayer - b.e.zLayer) || (a.i - b.i))
+            .map(({ e }) => e);
+
+        for (let z = 0; z < ordered.length; z += 1) {
+            const e = ordered[z];
             e.el.style.transform = `translate(${e.x}px, ${e.y}px)`;
             e.el.style.zIndex = String(z);
-            z += 1;
         }
-        this.composite(entities);
+
+        this.composite(ordered);
     }
 
-    composite(_entities) {}
+    composite(_ordered) {}
 }
 
 /*
@@ -97,9 +103,9 @@ export class DrawElementRenderer extends BaseRenderer {
         return this.canvas;
     }
 
-    // rAF just records the current entity list + z-order; onpaint does the draw.
-    composite(entities) {
-        this._entities = entities;
+    // rAF records the ordered entity list; onpaint does the draw.
+    composite(ordered) {
+        this._entities = ordered;
     }
 
     _paint() {

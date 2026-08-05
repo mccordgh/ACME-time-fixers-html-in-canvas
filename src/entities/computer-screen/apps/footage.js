@@ -106,6 +106,7 @@ class BigFootage extends Entity {
     constructor(handler, video, increaseWatchedCounter = null) {
         super(handler, 0, 0);
         this.type = GameConstants.TYPES.INTERACTIVE;
+        this.zLayer = 4; // fullscreen clip player, above the library window
         this.video = video;
         this.increaseWatchedCounter = increaseWatchedCounter;
         this.setOnClosed = null;

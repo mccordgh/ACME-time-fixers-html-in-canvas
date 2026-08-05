@@ -12,6 +12,7 @@ export class WallPaperTear extends Entity {
         this.width = 192;
         this.height = 192;
         this.type = GameConstants.TYPES.INTERACTIVE;
+        this.zLayer = 1;
 
         this.frame = 0; // 0..4
         this._buildEl();

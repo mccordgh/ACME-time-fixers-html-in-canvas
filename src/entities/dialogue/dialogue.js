@@ -10,6 +10,7 @@ export class Dialogue extends Entity {
     constructor(handler, textArray, isRobot = false) {
         super(handler, GameConstants.DIALOGUE.X, GameConstants.DIALOGUE.Y);
         this.type = GameConstants.TYPES.INTERACTIVE;
+        this.zLayer = 5; // narration sits above windows
         this.isRobot = isRobot;
 
         this.words = [];

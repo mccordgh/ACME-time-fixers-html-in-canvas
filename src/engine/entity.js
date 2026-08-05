@@ -15,6 +15,10 @@ export class Entity {
         this.el = null;
         this.type = null;
         this.id = 0;
+        // Draw layer: higher composites on top regardless of insertion order.
+        // 0 background, 1 desktop props/icons, 2 popups, 3 windows,
+        // 4 fullscreen players, 5 dialogue, 6 title overlay.
+        this.zLayer = 0;
     }
 
     // Create and remember this entity's root view element.

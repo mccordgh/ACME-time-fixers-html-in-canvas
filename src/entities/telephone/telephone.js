@@ -13,6 +13,7 @@ export class Telephone extends Entity {
         this.width = 248;
         this.height = 185;
         this.type = GameConstants.TYPES.INTERACTIVE;
+        this.zLayer = 1;
 
         this.states = { IDLE: 'idle', CALLING: 'calling', CALLED: 'called' };
         this.state = this.states.IDLE;

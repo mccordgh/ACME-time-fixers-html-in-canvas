@@ -13,10 +13,13 @@ export class AppIcon extends Entity {
         super(handler, 0, 0);
         this.name = name;
         this.type = GameConstants.TYPES.COMPUTER_APP;
+        this.zLayer = 1; // desktop layer — always behind app windows
         this.width = GameConstants.ICON_WIDTH;
         this.height = GameConstants.ICON_HEIGHT;
-        // bounds kept for computer-screen layout math (icon + label box).
-        this.bounds = { x: 0, y: 0, width: this.width, height: this.height };
+        // Layout box is wider than the 64px icon so long labels (e.g. "Code
+        // Man") and the NEW! badge aren't clipped to the icon's border box.
+        // The icon stays centered, so icon centers land at the same positions.
+        this.bounds = { x: 0, y: 0, width: 128, height: this.height };
 
         this.state = 'idle';
 
