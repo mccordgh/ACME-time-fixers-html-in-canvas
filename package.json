@@ -1,14 +1,17 @@
 {
   "name": "acme-time-fixers",
-  "version": "1.0.0",
-  "description": "ACME Time Fixers — HTML-in-Canvas (Electron desktop build)",
+  "version": "2.0.0",
+  "description": "ACME Time Fixers",
   "author": "Matthew McCord",
   "license": "ISC",
   "private": true,
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win --x64"
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
   },
   "build": {
     "appId": "com.mccord.acmetimefixers",
@@ -28,6 +31,23 @@
         "portable",
         "nsis"
       ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.games"
+    },
+    "dmg": {
+      "writeUpdateInfo": false
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Game"
     }
   },
   "devDependencies": {
