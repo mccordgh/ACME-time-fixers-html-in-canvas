@@ -47,7 +47,8 @@
         "AppImage",
         "deb"
       ],
-      "category": "Game"
+      "category": "Game",
+      "maintainer": "Matthew McCord <mccordgh@users.noreply.github.com>"
     }
   },
   "devDependencies": {
